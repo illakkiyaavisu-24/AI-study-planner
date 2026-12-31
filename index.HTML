@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Study Planner – Smart Learning Assistant</title>
+<meta name="claude:search" content="A study planner for school and college students. Add subjects and their difficulty to get a timetable, mark study sessions done, save learning notes and revise yesterday’s topics. Calm indigo design with light and dark modes.">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Radio+Canada+Big:wght@400;600&family=Source+Code+Pro:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--pri:#3525CD;--onpri:#fff;--a:#4F46E5;--b:#7531E6;--bg:#FCF8FF;--card:#fff;--low:#F5F2FF;--high:#EAE6F4;--ink:#1B1B24;--mute:#464555;--line:#C7C4D8;--ok:#14532D;--okbg:#DCFCE7;--warn:#78350F;--warnbg:#FEF3C7;--err:#93000A;--errbg:#FFDAD6;--shadow:0 4px 20px rgba(53,37,205,.06);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--pri:#C3C0FF;--onpri:#1D00A5;--bg:#13121B;--card:#1F1F28;--low:#1B1B24;--high:#2A2933;--ink:#E4E1EE;--mute:#C7C4D8;--line:#464555;--shadow:none}}
+:root[data-theme=dark]{color-scheme:dark;--pri:#C3C0FF;--onpri:#1D00A5;--bg:#13121B;--card:#1F1F28;--low:#1B1B24;--high:#2A2933;--ink:#E4E1EE;--mute:#C7C4D8;--line:#464555;--shadow:none}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/24px "Radio Canada Big",system-ui,sans-serif}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0 0 8px}
+h1{font-size:28px;line-height:34px}h2{font-size:18px;line-height:24px}
+p{margin:0 0 16px;color:var(--mute)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:5}
+nav b{display:none}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;padding:10px 4px;border-radius:8px}
+nav a[aria-current]{background:var(--high);color:var(--pri)}
+main{padding:24px 16px 96px;max-width:880px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:24px;margin-bottom:16px}
+.hero{background:linear-gradient(120deg,#4F46E5,#7531E6);color:#fff;border:0}.hero p{color:#fff}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:16px}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px}
+button{font:600 14px/20px "Radio Canada Big",system-ui,sans-serif;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--pri);cursor:pointer;transition:120ms ease-out}
+button.main{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row>label{flex:1;min-width:140px}
+.item{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-radius:12px;background:var(--low);margin-bottom:8px}
+.item div{flex:1;min-width:140px;overflow-wrap:anywhere;white-space:pre-line}
+.time{font:600 14px "Source Code Pro",monospace;font-variant-numeric:tabular-nums}
+.pill{font-size:12px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--okbg);color:var(--ok)}
+.Medium{background:var(--warnbg);color:var(--warn)}.Hard{background:var(--errbg);color:var(--err)}
+.bar{height:8px;border-radius:99px;background:var(--high);overflow:hidden;margin-bottom:16px}.bar i{display:block;height:100%;background:var(--pri);transition:width 220ms}
+#msg{min-height:24px;color:var(--pri);font-weight:600}
+@media(min-width:1024px){nav{top:0;right:auto;width:260px;flex-direction:column;justify-content:flex-start;padding:24px 16px;border:0;border-right:1px solid var(--line)}nav a{flex:0;text-align:left;font-size:14px;padding:12px 16px}nav b{display:block;font:700 22px "Red Hat Display",sans-serif;margin:0 0 24px 8px}main{margin-left:max(260px,calc(50% - 310px));padding:32px}}
+nav[hidden]{display:none}.out main{margin:auto;max-width:480px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><b>AI Study Planner</b><a href="#today">Today</a><a href="#setup">Study Setup</a><a href="#notes">Learning Notes</a><a href="#yesterday">Yesterday’s Overview</a><button id="out">Log out</button></nav>
+<main><div id="remind" role="alert"></div><div id="view"></div><div id="msg" role="status"></div></main>
+<script>
+const blank=()=>({name:'',level:'10th grade',goal:'',start:'17:00',remind:'21:00',told:[],subjects:[],sessions:[],notes:[]});
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let KEY='',S=blank(),user=null,signup=false;
+function enter(u){user=u;KEY='study-planner:'+u;S=Object.assign(blank(),read(KEY));write('study-planner-user',u)}
+const last=read('study-planner-user');if(last&&Object.hasOwn(read('study-planner-users')||{},last))enter(last);
+const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function auth(f){
+ const u=f.get('u').trim().toLowerCase(),p=f.get('p'),all=read('study-planner-users')||{},say=t=>$('#msg').textContent=t;
+ if(!u)return say('Enter a username.');
+ const h=await hash(u+':'+p);
+ if(signup){
+  if(Object.hasOwn(all,u))return say('That username is taken on this device. Log in instead.');
+  const first=!Object.keys(all).length,old=read('study-planner');
+  all[u]=h;if(!write('study-planner-users',all))return say('This browser couldn’t save your account.');
+  if(first&&old){write('study-planner:'+u,old);try{localStorage.removeItem('study-planner')}catch(e){}}
+ }else if(!Object.hasOwn(all,u)||all[u]!==h)return say('Username or password doesn’t match.');
+ enter(u);signup=false;history.replaceState(null,'','#today');render();
+}
+const $=q=>document.querySelector(q);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('en-CA')};
+const nice=k=>new Date(k+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const clock=m=>{m%=1440;return `${Math.floor(m/60)%12||12}:${String(m%60).padStart(2,'0')} ${m<720?'AM':'PM'}`};
+const save=msg=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){msg='This browser couldn’t save your changes.'}render();$('#msg').textContent=msg||''};
+const sess=(x,i)=>`<div class="item"><span class="time">${clock(x.start)} – ${clock(x.start+x.min)}</span><div><strong>${esc(x.s)}</strong><br>${x.min} min</div><span class="pill ${x.level}">${x.level}</span><button data-done="${i}" aria-pressed="${x.done}">${x.done?'✓ Completed':'Mark as Completed'}</button></div>`;
+const list=(d)=>S.sessions.map((x,i)=>x.d===d?sess(x,i):'').join('');
+const note=n=>`<div class="item"><div><strong>${esc(n.s)}</strong> · ${nice(n.d)}<br>${esc(n.t)}</div></div>`;
+
+const views={
+today(){
+ const t=S.sessions.filter(x=>x.d===day()),done=t.filter(x=>x.done).length;
+ const due=S.notes.filter(n=>[1,3,7].some(i=>day(i)===n.d));
+ return `<section class="card hero"><h1>Plan smart. Learn better. Grow every day.</h1><p>${S.name?'Hi '+esc(S.name)+'. ':''}${S.goal?'Your Academic Goal: '+esc(S.goal):nice(day())}</p></section>
+ <section class="card"><h2>Today’s timetable</h2>${t.length?`<p>${done} of ${t.length} Study Sessions completed</p><div class="bar"><i style="width:${done/t.length*100}%"></i></div>${list(day())}`:`<p>No Study Sessions yet. Add your subjects to build today’s timetable.</p><a href="#setup"><button class="main">Set up my subjects</button></a>`}</section>
+ ${due.length?`<section class="card"><h2>Due for revision</h2>${due.map(note).join('')}</section>`:''}`},
+setup(){
+ const levels=[6,7,8,9,10,11,12].map(n=>n+'th grade').concat(['1st year','2nd year','3rd year','4th year']);
+ return `<h1>Study setup</h1><section class="card"><div class="row"><label>Your name<input data-f="name" value="${esc(S.name)}"></label><label>Class or year<select data-f="level">${levels.map(l=>`<option${l===S.level?' selected':''}>${l}</option>`).join('')}</select></label><label>Start studying at<input type="time" data-f="start" value="${S.start}"></label></div><label>Remind me about unfinished sessions at<input type="time" data-f="remind" value="${S.remind}"></label><label>Academic Goal<input data-f="goal" value="${esc(S.goal)}" placeholder="Score 90% in finals"></label></section>
+ <section class="card"><h2>Subjects</h2><form id="add" class="row"><label>Subject<input name="s" required></label><label>Difficulty<select name="l"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></label><button>Add subject</button></form>
+ ${S.subjects.map((x,i)=>`<div class="item"><div>${esc(x.s)}</div><span class="pill ${x.level}">${x.level}</span><button data-del="${i}">Remove</button></div>`).join('')}
+ <button class="main" id="gen">Generate Timetable</button></section>`},
+notes(){
+ return `<h1>Learning Notes</h1><form id="note" class="card"><label>Subject<input name="s" required list="subs"><datalist id="subs">${S.subjects.map(x=>`<option value="${esc(x.s)}">`).join('')}</datalist></label><label>What did you learn?<textarea name="t" rows="4" required></textarea></label><button class="main">Save Notes</button></form>
+ <section class="card"><h2>Saved notes</h2>${S.notes.length?S.notes.slice().reverse().map(note).join(''):'<p>Your notes will appear here after you save one.</p>'}</section>`},
+yesterday(){
+ const n=S.notes.filter(x=>x.d===day(1)),l=list(day(1));
+ return `<h1>Yesterday’s Overview</h1><p>${nice(day(1))}</p><section class="card"><h2>Study Sessions</h2>${l||'<p>No Study Sessions were planned yesterday.</p>'}</section><section class="card"><h2>Topics to revise</h2>${n.length?n.map(note).join(''):'<p>No notes from yesterday. Save notes today and they’ll be here tomorrow.</p>'}</section>`}
+};
+function render(){
+ $('nav').hidden=!user;document.body.classList.toggle('out',!user);
+ if(!user){$('#msg').textContent='';$('#view').innerHTML=`<section class="card hero"><h1>AI Study Planner</h1><p>Plan smart. Learn better. Grow every day.</p></section><form id="auth" class="card"><h2>${signup?'Create account':'Log in'}</h2><label>Username<input name="u" required autocomplete="username"></label><label>Password<input name="p" type="password" required minlength="6" autocomplete="${signup?'new':'current'}-password"></label><div class="row"><button class="main">${signup?'Create account':'Log in'}</button><button type="button" id="swap">${signup?'I already have an account':'Create a new account'}</button></div></form>`;$('#remind').innerHTML='';return}
+ const v=views[location.hash.slice(1)]?location.hash.slice(1):'today';
+ $('#view').innerHTML=views[v]();$('#msg').textContent='';
+ remind();
+ document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+}
+document.addEventListener('change',e=>{const f=e.target.dataset.f;if(f){S[f]=e.target.value;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);if(e.target.id==='auth'){auth(f);return}const s=f.get('s').trim();if(!s)return;
+ if(e.target.id==='add'){S.subjects.push({s,level:f.get('l')});save('Subject added.')}
+ else if(f.get('t').trim()){S.notes.push({s,t:f.get('t').trim(),d:day()});save('Notes saved.')}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='allow'){const no=()=>$('#msg').textContent='Notifications are blocked here. Reminders will still show on this page.';try{Notification.requestPermission().then(p=>{if(p!=='granted')return no();$('#msg').textContent='Notifications turned on.';S.told=[];remind()},no)}catch(x){no()}}
+ if(b.id==='swap'){signup=!signup;render()}
+ if(b.id==='out'){user=null;KEY='';S=blank();try{localStorage.removeItem('study-planner-user')}catch(x){}history.replaceState(null,'','#today');render()}
+ if(b.dataset.done){const x=S.sessions[b.dataset.done];x.done=!x.done;save()}
+ if(b.dataset.del){S.subjects.splice(b.dataset.del,1);save('Subject removed.')}
+ if(b.id==='gen'){
+  if(!S.subjects.length){$('#msg').textContent='Add at least one subject first.';return}
+  const rank={Hard:0,Medium:1,Easy:2},mins={Hard:60,Medium:45,Easy:30};
+  const [h,m]=(S.start||'17:00').split(':').map(Number);let at=h*60+m;
+  S.sessions=S.sessions.filter(x=>x.d!==day());
+  [...S.subjects].sort((a,b)=>rank[a.level]-rank[b.level]).forEach(x=>{S.sessions.push({d:day(),s:x.s,level:x.level,start:at,min:mins[x.level],done:false});at+=mins[x.level]+10});
+  location.hash='today';
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}
+ }});
+function remind(){
+ if(!user)return;
+ const d=new Date(),now=d.getHours()*60+d.getMinutes(),[h,m]=(S.remind||'21:00').split(':').map(Number);
+ const due=S.sessions.filter(x=>x.d===day()&&!x.done&&(now>=x.start+x.min||now>=h*60+m));
+ const text=due.length?`You haven’t finished: ${due.map(x=>x.s).join(', ')}.`:'';
+ const ok='Notification' in window&&Notification.permission==='granted';
+ const html=due.length?`<section class="card Medium"><strong>${esc(text)}</strong>${ok?'':'<div><button id="allow">Turn on notifications</button></div>'}</section>`:'';
+ if($('#remind').innerHTML!==html)$('#remind').innerHTML=html;
+ const fresh=due.map(x=>x.d+x.start+x.s).filter(k=>!S.told.includes(k));
+ if(ok&&fresh.length){try{new Notification('AI Study Planner',{body:text});S.told=[...S.told,...fresh].slice(-50);write(KEY,S)}catch(x){}}
+}
+setInterval(remind,60000);
+addEventListener('hashchange',render);render();
+</script>
+</body>
+</html>
